@@ -1,0 +1,20 @@
+[
+  {
+    "claim_id": "CLM1001",
+    "member_id": "MEM100",
+    "provider_id": "PRV100",
+    "diagnosis_code": "M54.5",
+    "procedure_code": "72148",
+    "billed_amount": 1200,
+    "place_of_service": "outpatient"
+  },
+  {
+    "claim_id": "CLM9999",
+    "member_id": "MEM999",
+    "provider_id": "PRV999",
+    "diagnosis_code": "R52",
+    "procedure_code": "72148",
+    "billed_amount": 18000,
+    "place_of_service": "unknown"
+  }
+]

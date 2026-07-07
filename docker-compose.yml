@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: payer-risk-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: payer_risk
+    ports:
+      - "5432:5432"
+    volumes:
+      - payer_risk_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d payer_risk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: payer-risk-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:password@postgres:5432/payer_risk
+      AWS_REGION: us-east-1
+      USE_BEDROCK: "false"
+      BEDROCK_MODEL_ID: anthropic.claude-3-haiku-20240307-v1:0
+    ports:
+      - "8080:8080"
+
+  streamlit:
+    build: .
+    container_name: payer-risk-streamlit
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8080
+    command: streamlit run streamlit_app/app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+
+volumes:
+  payer_risk_data:

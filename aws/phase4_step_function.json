@@ -1,0 +1,58 @@
+{
+  "Comment": "Payer Risk Intelligence AWS Pipeline",
+  "StartAt": "NormalizeClaim",
+  "States": {
+    "NormalizeClaim": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-normalize-claim",
+      "Next": "EnrichClaim"
+    },
+    "EnrichClaim": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-enrich-claim",
+      "Next": "FeatureEngineering"
+    },
+    "FeatureEngineering": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-feature-engineering",
+      "Next": "ModelInference"
+    },
+    "ModelInference": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-model-inference",
+      "Next": "ModelGovernance"
+    },
+    "ModelGovernance": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-model-governance",
+      "Next": "AIExplanation"
+    },
+    "AIExplanation": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-ai-explanation",
+      "Next": "RouteReview"
+    },
+    "RouteReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:732102999120:function:payer-route-review",
+      "Next": "NeedsHumanReview"
+    },
+    "NeedsHumanReview": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.human_review_required",
+          "BooleanEquals": true,
+          "Next": "PendingHumanReview"
+        }
+      ],
+      "Default": "AutoCleared"
+    },
+    "PendingHumanReview": {
+      "Type": "Succeed"
+    },
+    "AutoCleared": {
+      "Type": "Succeed"
+    }
+  }
+}
